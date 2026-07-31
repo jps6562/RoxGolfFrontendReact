@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useState, useEffect } from 'react'
 import Card from '@/components/layout/Card'
 import SectionLabel from '@/components/layout/SectionLabel'
 import FlightBadge from '@/components/layout/FlightBadge'
@@ -63,6 +64,14 @@ export default function LeagueStatsPage() {
   const { isCommissioner } = useCommissioner()
   const { data: standingsImage } = useLeagueStandingsImage()
   const { data: scoresImage } = useLeagueScoreSheetImage()
+  const [lightbox, setLightbox] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!lightbox) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setLightbox(null) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [lightbox])
 
   return (
     <>
@@ -79,7 +88,8 @@ export default function LeagueStatsPage() {
             <img
               src={urlFor(img.image).url()}
               alt={img.label ?? 'Score sheet'}
-              className="w-full h-auto block"
+              className="w-full h-auto block cursor-zoom-in"
+              onClick={() => setLightbox(urlFor(img.image).url())}
             />
             {img.caption && (
               <p className="px-4 py-2 text-[0.75rem] text-rox-text3 italic">
@@ -88,6 +98,19 @@ export default function LeagueStatsPage() {
             )}
           </Card>
         ) : null
+      )}
+
+      {lightbox && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setLightbox(null)}
+        >
+          <img
+            src={lightbox}
+            alt="Score sheet full size"
+            className="max-w-full max-h-full object-contain rounded-rox-sm shadow-rox"
+          />
+        </div>
       )}
 
       {isCommissioner && (
