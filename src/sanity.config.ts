@@ -70,6 +70,39 @@ const structure = (S: any) =>
       S.divider(),
 
       S.listItem()
+        .title('Bowling')
+        .child(
+          S.list()
+            .title('Bowling')
+            .items([
+              S.listItem()
+                .title('Current Season')
+                .child(
+                  S.list()
+                    .title('Current Season')
+                    .items([
+                      S.listItem()
+                        .title('Standings Photo')
+                        .child(
+                          S.documentList()
+                            .title('Standings Photo')
+                            .filter('_type == "scoreImage" && section == "Bowling — Current Standings"')
+                        ),
+                      S.listItem()
+                        .title('Season Sections (Schedule, Dues, Rules...)')
+                        .child(
+                          S.documentTypeList('bowlingSeasonSection')
+                            .title('Season Sections')
+                            .defaultOrdering([{ field: 'order', direction: 'asc' }])
+                        ),
+                    ])
+                ),
+            ])
+        ),
+
+      S.divider(),
+
+      S.listItem()
         .title('All Score Images')
         .schemaType('scoreImage')
         .child(S.documentTypeList('scoreImage').title('All Score Images')),
